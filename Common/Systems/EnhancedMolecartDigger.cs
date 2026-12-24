@@ -11,8 +11,8 @@ namespace SuperMolecart.Common.Systems
 	public static class EnhancedMolecartDigger
 	{
 		private const int WorldBorderMargin = 42;
-		private const int FlatAndUpTunnelHeight = 5;
-		private const int DownwardTunnelHeight = 6;
+		private const int CoreFlatAndUpAbove = 4;
+		private const int CoreDownwardAbove = 5;
 
 		private enum DigStepResult
 		{
@@ -62,12 +62,16 @@ namespace SuperMolecart.Common.Systems
 				return;
 			}
 
-			// Look 1-3 tiles ahead depending on current speed so the cart never hits an un-dug wall
-			// or launches off the end of an upward 45-degree ramp before the next track is placed.
-			int frontProbeTileX = (int)Math.Floor((magnetPos.X + (14f + Math.Abs(player.velocity.X)) * digDirX) / 16f);
-			int maxSteps = Math.Clamp(Math.Abs(frontProbeTileX - currentTile.X) + 1, 1, 3);
+			// Ensure tracks are placed far enough ahead that the cart never reaches an unconnected track end
+			// (which starts at 4px into the end tile on slopes: 16 - 12 = 4px) or collides with solid blocks.
+			// At typical speeds (~12 tracks/sec), this keeps lookahead to 1 tile ahead so turning into angles
+			// bends cleanly right at the tip without pre-laying excess horizontal tracks.
+			int reachPixels = (int)Math.Ceiling(Math.Abs(player.velocity.X) + 12f);
+			int frontReachTileX = (int)Math.Floor((magnetPos.X + reachPixels * digDirX) / 16f);
+			int maxSteps = Math.Clamp(Math.Abs(frontReachTileX - currentTile.X), 1, 3);
 			float maxDigSpeedPxPerTick = config.DiggingSpeedTracksPerSecond * 16f / 60f;
 			bool playedReinforceSound = false;
+			bool steppedOntoForwardTrack = false;
 
 			for (int step = 0; step < maxSteps; step++)
 			{
@@ -83,13 +87,38 @@ namespace SuperMolecart.Common.Systems
 					}
 				}
 
+				Point nextTile = new Point(currentTile.X + digDirX, currentTile.Y + effectiveDigDirY);
+
+				// Already connected in the exact direction we want: advance along it.
+				if (AlreadyLeadsIntoWantedTrack(currentTile, nextTile))
+				{
+					currentTile = nextTile;
+					continue;
+				}
+
+				// When holding horizontal only, follow any existing track (flat or sloped) instead of branching off it.
 				if (effectiveDigDirY == 0 && TryFollowExistingTrack(currentTile, digDirX, out Point followedTrack))
 				{
 					currentTile = followedTrack;
 					continue;
 				}
 
-				Point nextTile = new Point(currentTile.X + digDirX, currentTile.Y + effectiveDigDirY);
+				// When angling up or down while currentTile ALREADY leads into an existing track ahead,
+				// never branch mid-tile on currentTile (Terraria track switches diverge 4-8px into a tile,
+				// so branching after passing that point causes the cart to stay horizontal and lay parallel tracks).
+				// Instead, advance onto the upcoming tile first and start the angle cleanly BEFORE the cart enters it.
+				if (step == 0 && !steppedOntoForwardTrack && TryFollowExistingTrack(currentTile, digDirX, out Point existingForward))
+				{
+					currentTile = existingForward;
+					steppedOntoForwardTrack = true;
+					if (maxSteps < 2)
+					{
+						maxSteps = 2;
+					}
+
+					continue;
+				}
+
 				DigStepResult result = TryDigAndPlaceStep(player, currentTile, nextTile, effectiveDigDirY, config);
 
 				if (result == DigStepResult.Blocked)
@@ -244,17 +273,15 @@ namespace SuperMolecart.Common.Systems
 		private static bool ScanAndReinforceLooseTiles(Player player, Point startTile, int digDirX, int digDirY, MolecartConfig config)
 		{
 			int scanForward = Math.Max(2, config.ScanForwardDistance);
-			int tunnelHeight = GetTunnelHeight(digDirY);
 			bool reinforcedAny = false;
 
 			for (int d = 0; d <= scanForward; d++)
 			{
 				int sx = startTile.X + digDirX * d;
 				int sy = startTile.Y + digDirY * d;
-				int colBottom = sy;
-				int colTop = sy - (tunnelHeight - 1);
+				GetTunnelVerticalBounds(sy, digDirY, config, out int colTop, out int colBottom, out _, out _);
 
-				// Reinforce the roof (+1 block above the tunnel) and floor (+1 block below the track).
+				// Reinforce the roof (+1 block above the expanded ceiling) and floor (+1 block below the expanded floor).
 				if (TryReinforceLooseTile(player, sx, colTop - 1, config))
 				{
 					reinforcedAny = true;
@@ -376,47 +403,60 @@ namespace SuperMolecart.Common.Systems
 				return DigStepResult.AlreadyConnected;
 			}
 
-			int tunnelHeight = GetTunnelHeight(digDirY);
-			int colBottom = targetTile.Y;
-			int colTop = targetTile.Y - (tunnelHeight - 1);
+			GetTunnelVerticalBounds(targetTile.Y, digDirY, config, out int colTop, out int colBottom, out int coreTop, out int coreBottom);
 
 			if (!WorldGen.InWorld(targetTile.X, targetTile.Y, WorldBorderMargin) ||
-				colTop < WorldBorderMargin ||
-				colBottom >= Main.maxTilesY - WorldBorderMargin)
+				coreTop < WorldBorderMargin ||
+				coreBottom >= Main.maxTilesY - WorldBorderMargin)
 			{
 				return DigStepResult.Blocked;
 			}
 
-			// Ensure the roof directly above the column we are about to mine is not an un-reinforced falling block.
-			if (config.ReinforceLooseTiles)
+			int effectiveColTop = Math.Max(colTop, WorldBorderMargin);
+			int effectiveColBottom = Math.Min(colBottom, Main.maxTilesY - WorldBorderMargin - 1);
+
+			// Determine the highest safe row to start mining from.
+			// Outer ceiling clearance tiles (above coreTop) are cleared best-effort so a protected block
+			// or un-reinforceable falling tile above the outer buffer won't unnecessarily halt the cart.
+			int mineTop = effectiveColTop;
+			while (mineTop < coreTop)
 			{
-				Tile roofTile = Framing.GetTileSafely(targetTile.X, colTop - 1);
-				if (IsReinforceableLooseTile(roofTile))
+				bool roofSafe = EnsureRoofSafeAbove(player, targetTile.X, mineTop, config);
+				bool tileClearable = IsTrack(new Point(targetTile.X, mineTop)) || CanPlayerMineTile(player, targetTile.X, mineTop, config);
+				if (roofSafe && tileClearable)
 				{
-					TryReinforceLooseTile(player, targetTile.X, colTop - 1, config);
-					roofTile = Framing.GetTileSafely(targetTile.X, colTop - 1);
-					if (IsReinforceableLooseTile(roofTile))
-					{
-						return DigStepResult.Blocked;
-					}
+					break;
 				}
+
+				mineTop++;
+			}
+
+			// If any intermediate buffer tile between mineTop and coreTop isn't mineable, drop mineTop below it.
+			for (int y = mineTop; y < coreTop; y++)
+			{
+				if (!IsTrack(new Point(targetTile.X, y)) && !CanPlayerMineTile(player, targetTile.X, y, config))
+				{
+					mineTop = y + 1;
+				}
+			}
+
+			// The roof immediately above mineTop MUST be safe before we mine into the core tunnel.
+			if (!EnsureRoofSafeAbove(player, targetTile.X, mineTop, config))
+			{
+				return DigStepResult.Blocked;
 			}
 
 			bool targetAlreadyHasTrack = IsTrack(targetTile);
 
-			for (int y = colTop; y <= colBottom; y++)
+			// Core tunnel [coreTop .. coreBottom] is mandatory for the cart & player to pass through.
+			for (int y = coreTop; y <= coreBottom; y++)
 			{
 				if (IsTrack(new Point(targetTile.X, y)))
 				{
 					continue;
 				}
 
-				if (!CanSafelyModifyTile(targetTile.X, y, allowLooseTile: config.ReinforceLooseTiles))
-				{
-					return DigStepResult.Blocked;
-				}
-
-				if (config.RespectPickaxePower && !HasPickPower(player, targetTile.X, y))
+				if (!CanPlayerMineTile(player, targetTile.X, y, config))
 				{
 					return DigStepResult.Blocked;
 				}
@@ -432,13 +472,30 @@ namespace SuperMolecart.Common.Systems
 				}
 			}
 
-			// Mine top-to-bottom so loose tiles inside the tunnel are cleared safely under the reinforced roof.
-			// Existing tracks in the column are preserved so branching off or crossing lines forms clean junctions.
-			for (int y = colTop; y <= colBottom; y++)
+			// Mine top-to-bottom from mineTop through coreBottom so loose tiles inside the tunnel
+			// are cleared safely under the reinforced roof. Existing tracks are preserved for clean junctions.
+			for (int y = mineTop; y <= coreBottom; y++)
 			{
 				if (IsTrack(new Point(targetTile.X, y)))
 				{
 					continue;
+				}
+
+				MineTheTileIfNecessary(targetTile.X, y);
+			}
+
+			// Clear extra floor clearance below the track (default +2 tiles) best-effort so perpendicularly
+			// sloped terrain blocks never contact the track or bounce the cart off it.
+			for (int y = coreBottom + 1; y <= effectiveColBottom; y++)
+			{
+				if (IsTrack(new Point(targetTile.X, y)))
+				{
+					continue;
+				}
+
+				if (!CanPlayerMineTile(player, targetTile.X, y, config))
+				{
+					break;
 				}
 
 				MineTheTileIfNecessary(targetTile.X, y);
@@ -466,9 +523,55 @@ namespace SuperMolecart.Common.Systems
 			return DigStepResult.Placed;
 		}
 
-		private static int GetTunnelHeight(int digDirY)
+		private static bool EnsureRoofSafeAbove(Player player, int x, int rowToMine, MolecartConfig config)
 		{
-			return digDirY == 1 ? DownwardTunnelHeight : FlatAndUpTunnelHeight;
+			if (!config.ReinforceLooseTiles)
+			{
+				return true;
+			}
+
+			int roofY = rowToMine - 1;
+			Tile roofTile = Framing.GetTileSafely(x, roofY);
+			if (!IsReinforceableLooseTile(roofTile))
+			{
+				return true;
+			}
+
+			TryReinforceLooseTile(player, x, roofY, config);
+			roofTile = Framing.GetTileSafely(x, roofY);
+			return !IsReinforceableLooseTile(roofTile);
+		}
+
+		private static bool CanPlayerMineTile(Player player, int x, int y, MolecartConfig config)
+		{
+			if (!CanSafelyModifyTile(x, y, allowLooseTile: config.ReinforceLooseTiles))
+			{
+				return false;
+			}
+
+			if (config.RespectPickaxePower && !HasPickPower(player, x, y))
+			{
+				return false;
+			}
+
+			return true;
+		}
+
+		private static void GetTunnelVerticalBounds(int trackY, int digDirY, MolecartConfig config, out int colTop, out int colBottom, out int coreTop, out int coreBottom)
+		{
+			int ceilingClearance = Math.Clamp(config.CeilingClearance, 0, 4);
+			int floorClearance = Math.Clamp(config.FloorClearance, 0, 4);
+
+			int coreAbove = digDirY == 1 ? CoreDownwardAbove : CoreFlatAndUpAbove;
+			coreTop = trackY - coreAbove;
+			coreBottom = trackY;
+
+			// Cart + player body spans [trackY - 3 .. trackY]. Adding CeilingClearance clears that many
+			// extra empty tiles above the player's head (+1 extra when descending 45 degrees), and
+			// FloorClearance clears that many empty tiles below the track itself.
+			int totalAbove = Math.Max(coreAbove, 3 + ceilingClearance + (digDirY == 1 ? 1 : 0));
+			colTop = trackY - totalAbove;
+			colBottom = trackY + floorClearance;
 		}
 
 		private static bool IsTrack(Point coords)
@@ -594,7 +697,17 @@ namespace SuperMolecart.Common.Systems
 
 			if (IsTrack(startCoords))
 			{
+				Tile startTile = Framing.GetTileSafely(startCoords);
+				short previousFront = startTile.TileFrameX;
 				Minecart.TryFittingTileOrientation(startCoords, expectedStartLeft, expectedStartRight);
+
+				// Preserve the previous track orientation in BackTrack if TryFittingTileOrientation
+				// set FrontTrack equal to BackTrack on a multi-way junction.
+				if (startTile.TileFrameX != previousFront && startTile.TileFrameY == startTile.TileFrameX)
+				{
+					startTile.TileFrameY = previousFront;
+					NetMessage.SendTileSquare(-1, startCoords.X, startCoords.Y, 1);
+				}
 			}
 
 			if (IsTrack(endCoords))

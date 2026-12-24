@@ -51,6 +51,16 @@ Configs: {
 			Tooltip: Automatically uses Minecart Tracks from an open Void Bag if none are left in your main inventory.
 		}
 
+		CeilingClearance: {
+			Label: Extra Ceiling Clearance (Tiles)
+			Tooltip: Empty tiles cleared above the player's head (default +2) so sloped ceilings never bump the cart off angled tracks.
+		}
+
+		FloorClearance: {
+			Label: Extra Floor Clearance (Tiles)
+			Tooltip: Empty tiles cleared below the track (default +2) so sloped terrain underneath never causes the cart to jump off the track.
+		}
+
 		ReinforceLooseTiles: {
 			Label: Reinforce Loose & Falling Tiles
 			Tooltip: Scans ahead of the cart and converts falling blocks (Sand, Silt, Slush, Shell Pile, and modded falling tiles) into a solid non-falling casing before digging.

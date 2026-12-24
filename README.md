@@ -38,6 +38,8 @@ All settings are available in-game under **Workshop → Manage Mods → Super Mo
 | Cart Acceleration | `0.08` | Acceleration on tracks (`0.02`–`0.25`; vanilla Molecart is `0.02`) |
 | Respect Pickaxe Power | `true` | Uses your best inventory pickaxe power check |
 | Pull Tracks From Open Void Bag | `true` | Pulls tracks from an open Void Bag when inventory runs out |
+| Extra Ceiling Clearance (Tiles) | `2` | Empty tiles cleared above the player's head (`0`–`4`) to prevent ceiling snags on slopes |
+| Extra Floor Clearance (Tiles) | `2` | Empty tiles cleared below the track (`0`–`4`) so sloped floors never bounce the cart off the track |
 | Reinforce Loose & Falling Tiles | `true` | Scans ahead and reinforces loose tiles before digging |
 | Reinforcement Scan Distance | `3` | Blocks forward to scan (`2`–`6`) |
 | Reinforcement Block Type | `Stone` | `Stone`, `Dirt`, `Sandstone`, or `GrayBrick` |

@@ -47,6 +47,18 @@ namespace SuperMolecart.Common.Configs
 		[DefaultValue(true)]
 		public bool UseTracksFromVoidBag;
 
+		[Range(0, 4)]
+		[Increment(1)]
+		[Slider]
+		[DefaultValue(2)]
+		public int CeilingClearance;
+
+		[Range(0, 4)]
+		[Increment(1)]
+		[Slider]
+		[DefaultValue(2)]
+		public int FloorClearance;
+
 		[Header("Reinforcement")]
 		[DefaultValue(true)]
 		public bool ReinforceLooseTiles;
