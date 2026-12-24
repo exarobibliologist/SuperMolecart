@@ -1,0 +1,11 @@
+[h1]Super Molecart[/h1]
+Upgrades the vanilla [b]Digging Molecart[/b] into an all-terrain, high-speed, multi-directional tunnel boring machine.
+
+[h2]Features[/h2]
+[list]
+[*][b]Build Anywhere:[/b] Removes the underground-only limit — lay tracks freely across Sky, Space, Surface, Underground, Caverns, and the Underworld.
+[*][b]High-Speed Track Laying:[/b] Build at 12 tracks/second by default (configurable from 2 to 30 tracks/second) with responsive acceleration and lookahead track placement.
+[*][b]45-Degree Angles:[/b] Hold Left or Right to dig horizontally, or hold Left/Right + Up/Down to dig and lay 45-degree diagonal tracks with automatic smooth crest/valley transitions.
+[*][b]Loose Tile Reinforcement:[/b] Scans 2+ tiles ahead (and 1 tile above/below the tunnel) to reinforce loose falling blocks (Sand, Silt, Slush, Shell Pile, and modded falling tiles) into solid Stone, Dirt, Sandstone, or Gray Brick before digging through them.
+[*][b]Void Bag & Multiplayer Support:[/b] Pulls Minecart Tracks from your inventory or open Void Bag and syncs tile changes cleanly in multiplayer.
+[/list]

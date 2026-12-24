@@ -1,0 +1,99 @@
+MolecartGlobalItem: {
+	EnhancedTooltip:
+		'''
+		Super Molecart: Digs & lays tracks anywhere at high speed
+		Hold Left/Right + Up/Down to dig at 45-degree angles
+		Reinforces loose sand, silt, and slush ahead of the cart
+		'''
+}
+
+Configs: {
+	MolecartConfig: {
+		DisplayName: Super Molecart Configuration
+
+		Headers: {
+			Movement: Digging & Movement
+			Reinforcement: Loose Tile Reinforcement
+		}
+
+		AllowDiggingAnywhere: {
+			Label: Dig & Lay Tracks Anywhere
+			Tooltip: Removes the underground-only limit so the Digging Molecart works in Space, Sky, Surface, Underground, Caverns, and the Underworld.
+		}
+
+		EnableDiagonalDigging: {
+			Label: Enable 45-Degree Diagonal Digging
+			Tooltip: Hold Up or Down while moving Left or Right to dig and place tracks at 45-degree angles, with automatic smooth transitions at peaks and valleys.
+		}
+
+		DiggingSpeedTracksPerSecond: {
+			Label: Digging Speed (Tracks / Second)
+			Tooltip: Maximum speed while actively digging and placing new tracks. Vanilla caps digging around 1-3.75 tracks/sec.
+		}
+
+		MaxCartRunSpeed: {
+			Label: Max Cart Speed (px/tick)
+			Tooltip: Top speed of the Digging Molecart when riding on tracks (vanilla Molecart is 6, standard Minecart is 13).
+		}
+
+		CartAcceleration: {
+			Label: Cart Acceleration
+			Tooltip: How quickly the Digging Molecart speeds up on tracks (vanilla Molecart is 0.02).
+		}
+
+		RespectPickaxePower: {
+			Label: Respect Pickaxe Power
+			Tooltip: If enabled, the cart only mines blocks your best pickaxe in inventory can mine (matching vanilla). Disable to dig through any breakable block.
+		}
+
+		UseTracksFromVoidBag: {
+			Label: Pull Tracks From Open Void Bag
+			Tooltip: Automatically uses Minecart Tracks from an open Void Bag if none are left in your main inventory.
+		}
+
+		ReinforceLooseTiles: {
+			Label: Reinforce Loose & Falling Tiles
+			Tooltip: Scans ahead of the cart and converts falling blocks (Sand, Silt, Slush, Shell Pile, and modded falling tiles) into a solid non-falling casing before digging.
+		}
+
+		ScanForwardDistance: {
+			Label: Reinforcement Scan Distance (Tiles)
+			Tooltip: How many tiles ahead of the cart to scan and reinforce loose tiles (roof +1 up, floor +1 down).
+		}
+
+		ReinforcementBlock: {
+			Label: Reinforcement Block Type
+			Tooltip: Which solid non-falling block replaces loose tiles ahead of the cart.
+		}
+
+		ReinforceInteriorToo: {
+			Label: Also Replace Interior Loose Tiles Ahead
+			Tooltip: If disabled (default), only the tunnel roof (+1 up) and floor (+1 down) are reinforced while interior sand/silt is mined top-to-bottom so you still receive Sand/Silt/Slush drops. If enabled, loose tiles inside the tunnel path are also converted ahead of time.
+		}
+
+		ConsumeReinforcementBlocks: {
+			Label: Consume Reinforcement Blocks From Inventory
+			Tooltip: If enabled, uses matching Stone/Dirt/Sandstone/Gray Brick from your inventory (or open Void Bag) via Block Swap and drops the original loose tiles. If disabled, compacts loose tiles in-place for free without duplicating items.
+		}
+	}
+
+	ReinforcementBlockType: {
+		Tooltip: ""
+
+		Stone: {
+			Label: Stone Block
+		}
+
+		Dirt: {
+			Label: Dirt Block
+		}
+
+		Sandstone: {
+			Label: Sandstone Block
+		}
+
+		GrayBrick: {
+			Label: Gray Brick
+		}
+	}
+}
