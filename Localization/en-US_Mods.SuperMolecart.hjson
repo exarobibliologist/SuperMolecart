@@ -3,7 +3,7 @@ MolecartGlobalItem: {
 		'''
 		Super Molecart: Digs & lays tracks anywhere at high speed
 		Hold Left/Right + Up/Down to dig at 45-degree angles
-		Reinforces loose sand, silt, and slush ahead of the cart
+		Reinforces loose sand/silt ahead & spreads torches to max reach
 		'''
 }
 
@@ -14,6 +14,7 @@ Configs: {
 		Headers: {
 			Movement: Digging & Movement
 			Reinforcement: Loose Tile Reinforcement
+			Torches: Auto Torch Placement
 		}
 
 		AllowDiggingAnywhere: {
@@ -47,8 +48,8 @@ Configs: {
 		}
 
 		UseTracksFromVoidBag: {
-			Label: Pull Tracks From Open Void Bag
-			Tooltip: Automatically uses Minecart Tracks from an open Void Bag if none are left in your main inventory.
+			Label: Pull Tracks & Torches From Open Void Bag
+			Tooltip: Automatically uses Minecart Tracks, Torches, and optional reinforcement blocks from an open Void Bag if none are left in your main inventory.
 		}
 
 		CeilingClearance: {
@@ -84,6 +85,21 @@ Configs: {
 		ConsumeReinforcementBlocks: {
 			Label: Consume Reinforcement Blocks From Inventory
 			Tooltip: If enabled, uses matching Stone/Dirt/Sandstone/Gray Brick from your inventory (or open Void Bag) via Block Swap and drops the original loose tiles. If disabled, compacts loose tiles in-place for free without duplicating items.
+		}
+
+		AutoPlaceTorches: {
+			Label: Spread Torches While Digging
+			Tooltip: Automatically spreads torches from your inventory (or open Void Bag) to maximum placement reach as you dig new tracks, matching Shift-torch behavior and Torch God's Favor.
+		}
+
+		TorchSpacing: {
+			Label: Minimum Torch Spacing (Tiles)
+			Tooltip: Minimum distance in tiles between placed torches in each axis (vanilla Shift-torch Smart Cursor uses 8).
+		}
+
+		TorchExtraReach: {
+			Label: Bonus Torch Placement Reach (Tiles)
+			Tooltip: Optional extra tile reach beyond your normal player placement reach (0 uses exact vanilla Shift-torch reach including accessories and potions).
 		}
 	}
 

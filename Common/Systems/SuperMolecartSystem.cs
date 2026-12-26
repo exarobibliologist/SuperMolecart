@@ -22,6 +22,7 @@ namespace SuperMolecart.Common.Systems
 		{
 			On_Player.TryUsingDiggerCart -= OnTryUsingDiggerCart;
 			RestoreVanillaMountStats();
+			MolecartTorchSpreader.ClearCache();
 		}
 
 		public override void PostSetupContent()

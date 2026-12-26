@@ -78,6 +78,22 @@ namespace SuperMolecart.Common.Configs
 		[DefaultValue(false)]
 		public bool ConsumeReinforcementBlocks;
 
+		[Header("Torches")]
+		[DefaultValue(true)]
+		public bool AutoPlaceTorches;
+
+		[Range(4, 16)]
+		[Increment(1)]
+		[Slider]
+		[DefaultValue(8)]
+		public int TorchSpacing;
+
+		[Range(0, 6)]
+		[Increment(1)]
+		[Slider]
+		[DefaultValue(0)]
+		public int TorchExtraReach;
+
 		public override void OnChanged()
 		{
 			SuperMolecartSystem.ApplyMountStats();

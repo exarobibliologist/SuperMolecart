@@ -72,6 +72,7 @@ namespace SuperMolecart.Common.Systems
 			float maxDigSpeedPxPerTick = config.DiggingSpeedTracksPerSecond * 16f / 60f;
 			bool playedReinforceSound = false;
 			bool steppedOntoForwardTrack = false;
+			bool placedAnyTrack = false;
 
 			for (int step = 0; step < maxSteps; step++)
 			{
@@ -128,10 +129,16 @@ namespace SuperMolecart.Common.Systems
 
 				if (result == DigStepResult.Placed)
 				{
+					placedAnyTrack = true;
 					player.velocity.X = MathHelper.Clamp(player.velocity.X, -maxDigSpeedPxPerTick, maxDigSpeedPxPerTick);
 				}
 
 				currentTile = nextTile;
+			}
+
+			if (placedAnyTrack && config.AutoPlaceTorches)
+			{
+				MolecartTorchSpreader.TrySpreadTorches(player, config);
 			}
 		}
 
