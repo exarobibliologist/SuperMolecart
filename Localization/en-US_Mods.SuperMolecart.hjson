@@ -47,6 +47,11 @@ Configs: {
 			Tooltip: If enabled, the cart only mines blocks your best pickaxe in inventory can mine (matching vanilla). Disable to dig through any breakable block.
 		}
 
+		CutDownTrees: {
+			Label: Automatically Cut Down Trees
+			Tooltip: Automatically fells trees, palm trees, giant mushroom trees, ash/gemcorn trees, and cacti in or directly above the cart's path so tree bases never block tunneling.
+		}
+
 		UseTracksFromVoidBag: {
 			Label: Pull Tracks & Torches From Open Void Bag
 			Tooltip: Automatically uses Minecart Tracks, Torches, and optional reinforcement blocks from an open Void Bag if none are left in your main inventory.

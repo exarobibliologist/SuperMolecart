@@ -17,6 +17,7 @@ A **tModLoader (Terraria 1.4.4+)** mod that upgrades the vanilla **Digging Molec
   - Atomically converts loose/falling tiles (`TileID.Sets.Falling`: Sand, Ebonsand, Crimsand, Pearlsand, Silt, Slush, Shell Pile, and modded falling tiles — excluding placed Coin Piles) into **Stone** (or Dirt, Sandstone, or Gray Brick) to form a non-falling roof and floor before the cart reaches them.
   - Mines tunnel columns top-to-bottom under the reinforced roof so nothing collapses, while preserving safety checks for chests, altars, trees, and world borders.
 - **Auto Torch Spreading:** Automatically spreads torches from your inventory (or open Void Bag) out to your maximum placement reach while digging new tracks—matching vanilla Shift-torch Smart Cursor spacing, respecting reach accessories/potions, water-safe torches, and **Torch God's Favor** biome torch conversion.
+- **Automatic Tree Clearing:** Automatically fells trees, palm trees, giant mushroom trees, ash/gemcorn trees, modded trees, and cacti in or standing directly on top of the cart's path (including bases and root stumps) so you never have to stop to chop trees manually.
 - **Void Bag & Multiplayer Support:** Pulls Minecart Tracks and Torches from your inventory or an open Void Bag, and syncs all mined, placed, reinforced, and lit tiles over the network.
 
 ## Controls
@@ -38,6 +39,7 @@ All settings are available in-game under **Workshop → Manage Mods → Super Mo
 | Max Cart Speed (px/tick) | `13.0` | Top speed on existing tracks (`6.0`–`25.0`; vanilla Molecart is `6`) |
 | Cart Acceleration | `0.08` | Acceleration on tracks (`0.02`–`0.25`; vanilla Molecart is `0.02`) |
 | Respect Pickaxe Power | `true` | Uses your best inventory pickaxe power check |
+| Automatically Cut Down Trees | `true` | Fells trees, palm trees, mushroom trees, and cacti in/above the cart's path |
 | Pull Tracks & Torches From Open Void Bag | `true` | Pulls tracks, torches, and blocks from an open Void Bag |
 | Extra Ceiling Clearance (Tiles) | `2` | Empty tiles cleared above the player's head (`0`–`4`) to prevent ceiling snags on slopes |
 | Extra Floor Clearance (Tiles) | `2` | Empty tiles cleared below the track (`0`–`4`) so sloped floors never bounce the cart off the track |

@@ -338,6 +338,17 @@ namespace SuperMolecart.Common.Systems
 				return false;
 			}
 
+			// If a palm tree, tree trunk, or cactus is standing on this loose tile, fell it first
+			// so WorldGen breakability checks allow reinforcing the sand underneath.
+			if (config.CutDownTrees && y > WorldBorderMargin)
+			{
+				Tile above = Framing.GetTileSafely(x, y - 1);
+				if (IsChoppableTreeTile(above))
+				{
+					TryCutTreeAt(x, y - 1);
+				}
+			}
+
 			if (!CanSafelyModifyTile(x, y, allowLooseTile: true))
 			{
 				return false;
@@ -419,8 +430,28 @@ namespace SuperMolecart.Common.Systems
 				return DigStepResult.Blocked;
 			}
 
+			bool targetAlreadyHasTrack = IsTrack(targetTile);
+
+			Item trackItem = null;
+			if (!targetAlreadyHasTrack)
+			{
+				trackItem = FindItemInInventory(player, ItemID.MinecartTrack, config.UseTracksFromVoidBag);
+				if (trackItem == null)
+				{
+					return DigStepResult.Blocked;
+				}
+			}
+
 			int effectiveColTop = Math.Max(colTop, WorldBorderMargin);
 			int effectiveColBottom = Math.Min(colBottom, Main.maxTilesY - WorldBorderMargin - 1);
+
+			// Fell any trees, palm trees, giant mushroom trees, or cacti in or standing directly on top of
+			// this column BEFORE running tile breakability checks, because Terraria marks ground tiles under
+			// a tree base or root stump as unbreakable until the tree is cut down first.
+			if (config.CutDownTrees)
+			{
+				ClearTreesInColumn(targetTile.X, Math.Max(WorldBorderMargin, effectiveColTop - 1), effectiveColBottom);
+			}
 
 			// Determine the highest safe row to start mining from.
 			// Outer ceiling clearance tiles (above coreTop) are cleared best-effort so a protected block
@@ -453,8 +484,6 @@ namespace SuperMolecart.Common.Systems
 				return DigStepResult.Blocked;
 			}
 
-			bool targetAlreadyHasTrack = IsTrack(targetTile);
-
 			// Core tunnel [coreTop .. coreBottom] is mandatory for the cart & player to pass through.
 			for (int y = coreTop; y <= coreBottom; y++)
 			{
@@ -464,16 +493,6 @@ namespace SuperMolecart.Common.Systems
 				}
 
 				if (!CanPlayerMineTile(player, targetTile.X, y, config))
-				{
-					return DigStepResult.Blocked;
-				}
-			}
-
-			Item trackItem = null;
-			if (!targetAlreadyHasTrack)
-			{
-				trackItem = FindItemInInventory(player, ItemID.MinecartTrack, config.UseTracksFromVoidBag);
-				if (trackItem == null)
 				{
 					return DigStepResult.Blocked;
 				}
@@ -528,6 +547,72 @@ namespace SuperMolecart.Common.Systems
 			}
 
 			return DigStepResult.Placed;
+		}
+
+		private static bool IsChoppableTreeTile(Tile tile)
+		{
+			if (!tile.HasTile)
+			{
+				return false;
+			}
+
+			ushort type = tile.TileType;
+			return TileID.Sets.IsATreeTrunk[type] ||
+				type == TileID.PalmTree ||
+				type == TileID.Cactus;
+		}
+
+		private static void ClearTreesInColumn(int x, int minY, int maxY)
+		{
+			for (int y = minY; y <= maxY; y++)
+			{
+				Tile tile = Framing.GetTileSafely(x, y);
+				if (IsChoppableTreeTile(tile))
+				{
+					TryCutTreeAt(x, y);
+				}
+			}
+		}
+
+		private static void TryCutTreeAt(int x, int y)
+		{
+			if (!WorldGen.InWorld(x, y, WorldBorderMargin))
+			{
+				return;
+			}
+
+			Tile tile = Framing.GetTileSafely(x, y);
+			if (!IsChoppableTreeTile(tile))
+			{
+				return;
+			}
+
+			ushort treeType = tile.TileType;
+
+			// Walk down to the base of this trunk column so the entire tree is felled cleanly from the root.
+			int baseY = y;
+			int maxWalk = 60;
+			while (maxWalk-- > 0 && baseY + 1 < Main.maxTilesY - WorldBorderMargin)
+			{
+				Tile below = Framing.GetTileSafely(x, baseY + 1);
+				if (!below.HasTile || below.TileType != treeType)
+				{
+					break;
+				}
+
+				baseY++;
+			}
+
+			if (WorldGen.CanKillTile(x, baseY))
+			{
+				MineTheTileIfNecessary(x, baseY);
+			}
+
+			// If the originally encountered tile is still active (for example a side branch or separate segment), clear it too.
+			if (baseY != y && IsChoppableTreeTile(Framing.GetTileSafely(x, y)) && WorldGen.CanKillTile(x, y))
+			{
+				MineTheTileIfNecessary(x, y);
+			}
 		}
 
 		private static bool EnsureRoofSafeAbove(Player player, int x, int rowToMine, MolecartConfig config)

@@ -45,6 +45,9 @@ namespace SuperMolecart.Common.Configs
 		public bool RespectPickaxePower;
 
 		[DefaultValue(true)]
+		public bool CutDownTrees;
+
+		[DefaultValue(true)]
 		public bool UseTracksFromVoidBag;
 
 		[Range(0, 4)]
