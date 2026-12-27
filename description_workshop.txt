@@ -1,11 +1,33 @@
 [h1]Super Molecart[/h1]
-Upgrades the vanilla [b]Digging Molecart[/b] into an all-terrain, high-speed, multi-directional tunnel boring machine.
+Upgrades the vanilla [b]Digging Molecart[/b] into a fast, all-terrain, multi-directional tunnel boring machine—complete with 45-degree diagonal tracks, loose-tile reinforcement, automatic torch spreading, and tree clearing.
 
 [h2]Features[/h2]
 [list]
-[*][b]Build Anywhere:[/b] Removes the underground-only limit — lay tracks freely across Sky, Space, Surface, Underground, Caverns, and the Underworld.
-[*][b]High-Speed Track Laying:[/b] Build at 12 tracks/second by default (configurable from 2 to 30 tracks/second) with responsive acceleration and lookahead track placement.
-[*][b]45-Degree Angles:[/b] Hold Left or Right to dig horizontally, or hold Left/Right + Up/Down to dig and lay 45-degree diagonal tracks with automatic smooth crest/valley transitions.
-[*][b]Loose Tile Reinforcement:[/b] Scans 2+ tiles ahead (and 1 tile above/below the tunnel) to reinforce loose falling blocks (Sand, Silt, Slush, Shell Pile, and modded falling tiles) into solid Stone, Dirt, Sandstone, or Gray Brick before digging through them.
-[*][b]Void Bag & Multiplayer Support:[/b] Pulls Minecart Tracks from your inventory or open Void Bag and syncs tile changes cleanly in multiplayer.
+[*][b]Dig & Lay Tracks Anywhere:[/b] Removes the vanilla underground-only depth limit. Build skybridges in Space and the Sky, tunnel across the Surface and Caverns, or lay tracks straight across the Underworld (while safely respecting world borders).
+[*][b]High-Speed Building & Snappy Acceleration:[/b] Replaces the sluggish vanilla digging cap with configurable high-speed digging (default [b]12 tracks/second[/b], adjustable from [b]2 to 30 tracks/second[/b]), faster top speed (default 13 px/tick), and 4x faster acceleration (default 0.08). Speed-matched lookahead ensures tracks are always ready ahead of your wheels so you never hit un-dug walls or launch off upward ramps.
+[*][b]45-Degree Diagonal Steering:[/b] Hold [b]Left[/b] or [b]Right[/b] to dig horizontally, or combine with [b]Up[/b] or [b]Down[/b] to dig and lay 45-degree sloped tracks. Transitions cleanly between horizontal and angled tracks without parallel double-tracks, automatically inserts a flat crest/valley transition when reversing vertical slope, and preserves existing switch junctions when branching off lines.
+[*][b]Extra Ceiling & Floor Clearance:[/b] Clears [b]+2 empty tiles[/b] above the player's head and [b]+2 empty tiles[/b] below the track by default (configurable 0–4) so sloped ceilings or perpendicularly angled terrain never bump the cart off the track. Outer clearance rows safely skip protected objects (such as chests or altars) without halting your cart.
+[*][b]Loose & Falling Tile Reinforcement:[/b] Scans [b]2+ blocks ahead[/b] (default 3, configurable 2–6) and atomically reinforces loose falling blocks (Sand, Ebonsand, Crimsand, Pearlsand, Silt, Slush, Shell Pile, and modded falling tiles—excluding placed Coin Piles) into a solid non-falling roof and floor ([b]Stone[/b], [b]Dirt[/b], [b]Sandstone[/b], or [b]Gray Brick[/b]) before mining tunnel columns top-to-bottom. Optional settings allow reinforcing interior tiles ahead or consuming matching blocks from inventory via Block Swap.
+[*][b]Auto Torch Spreading (Shift-Style Max Reach):[/b] Automatically spreads vanilla or modded torches from your inventory (or open Void Bag) to maximum placement reach as you dig new tracks—matching vanilla Shift-torch Smart Cursor spacing (default 8 tiles), honoring reach accessories/potions/Journey range, respecting water-safe torches and lava safety, and supporting [b]Torch God's Favor[/b] biome torch conversion.
+[*][b]Automatic Tree & Cactus Clearing:[/b] Automatically fells trees, palm trees, giant glowing mushroom trees, ash/gemcorn trees, modded trees, and cacti in or directly above the cart's path (including bases and root stumps) so you never have to stop to chop trees manually.
+[*][b]Void Bag, Safety & Multiplayer Ready:[/b] Pulls Minecart Tracks, Torches, and optional reinforcement blocks from an open Void Bag when your main inventory runs out. Respects pickaxe power (toggleable), protects chests, altars, and locked doors, and syncs all tile changes cleanly in multiplayer.
 [/list]
+
+[h2]Controls[/h2]
+[olist]
+[*]Place a starter [b]Minecart Track[/b] anywhere (even mid-air) and mount the [b]Digging Molecart[/b] while carrying Minecart Tracks (and Torches for auto-lighting) in your inventory or open Void Bag.
+[*]Hold [b]Left[/b] or [b]Right[/b] to dig and lay tracks horizontally.
+[*]Hold [b]Left/Right + Up[/b] or [b]Down[/b] to dig and place tracks at 45-degree angles.
+[*]Release [b]Up/Down[/b] at any time to level back out horizontally.
+[/olist]
+
+[h2]Configuration[/h2]
+All options are configurable in-game under [b]Workshop → Manage Mods → Super Molecart (Config)[/b]:
+[list]
+[*][b]Digging & Movement:[/b] Dig Anywhere, Enable 45-Degree Diagonal Digging, Digging Speed (2–30 tracks/sec), Max Cart Speed (6–25), Cart Acceleration (0.02–0.25), Respect Pickaxe Power, Automatically Cut Down Trees, Pull Tracks & Torches From Open Void Bag, Extra Ceiling Clearance (0–4), Extra Floor Clearance (0–4).
+[*][b]Loose Tile Reinforcement:[/b] Reinforce Loose & Falling Tiles, Reinforcement Scan Distance (2–6), Reinforcement Block Type (Stone, Dirt, Sandstone, Gray Brick), Also Replace Interior Loose Tiles Ahead, Consume Reinforcement Blocks From Inventory.
+[*][b]Auto Torch Placement:[/b] Spread Torches While Digging, Minimum Torch Spacing (4–16), Bonus Torch Placement Reach (0–6).
+[/list]
+
+[b]Version:[/b] {ModVersion}
+[b]Source:[/b] {ModHomepage}
