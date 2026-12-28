@@ -23,7 +23,20 @@ namespace SuperMolecart.Common.Systems
 
 		public static void TryUsingDiggerCart(Player player)
 		{
-			if (player.whoAmI != Main.myPlayer || !player.mount.Active || player.mount.Type != MountID.DiggingMoleMinecart)
+			if (player.whoAmI != Main.myPlayer || !player.mount.Active)
+			{
+				return;
+			}
+
+			MolecartConfig config = MolecartConfig.Instance;
+			if (config == null)
+			{
+				return;
+			}
+
+			bool isMolecart = player.mount.Type == MountID.DiggingMoleMinecart;
+			bool isAnyMinecart = config.AnyMinecartActsAsMolecart && player.mount.Cart;
+			if (!isMolecart && !isAnyMinecart)
 			{
 				return;
 			}
@@ -36,12 +49,6 @@ namespace SuperMolecart.Common.Systems
 			// Allow digging whenever riding on a track (including 45-degree slopes) or resting level on a track,
 			// but avoid digging mid-air after jumping off a track.
 			if (!player.onTrack && Math.Abs(player.velocity.Y) > 0.01f)
-			{
-				return;
-			}
-
-			MolecartConfig config = MolecartConfig.Instance;
-			if (config == null)
 			{
 				return;
 			}

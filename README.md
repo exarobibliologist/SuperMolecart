@@ -51,6 +51,7 @@ All settings are available in-game under **Workshop → Manage Mods → Super Mo
 | Spread Torches While Digging | `true` | Automatically spreads torches to max reach as new tracks are dug |
 | Minimum Torch Spacing (Tiles) | `8` | Minimum tile distance between placed torches (`4`–`16`; vanilla Shift-torch is `8`) |
 | Bonus Torch Placement Reach (Tiles) | `0` | Extra tile reach beyond normal player placement reach (`0`–`6`) |
+| Any Minecart Acts as Molecart (Cheat) | `false` | Allows any vanilla or modded minecart (including Wooden/Iron/Mechanical carts) to work like the Super Molecart |
 
 ## Building & Running in tModLoader
 

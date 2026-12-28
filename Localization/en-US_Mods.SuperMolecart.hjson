@@ -15,6 +15,7 @@ Configs: {
 			Movement: Digging & Movement
 			Reinforcement: Loose Tile Reinforcement
 			Torches: Auto Torch Placement
+			Cheats: Cheats
 		}
 
 		AllowDiggingAnywhere: {
@@ -105,6 +106,11 @@ Configs: {
 		TorchExtraReach: {
 			Label: Bonus Torch Placement Reach (Tiles)
 			Tooltip: Optional extra tile reach beyond your normal player placement reach (0 uses exact vanilla Shift-torch reach including accessories and potions).
+		}
+
+		AnyMinecartActsAsMolecart: {
+			Label: Any Minecart Acts as Molecart (Cheat)
+			Tooltip: Allows any minecart—including the default Wooden Minecart, Iron/Mechanical Minecarts, vanity carts, and modded minecarts—to dig tunnels, lay tracks, reinforce loose tiles, cut trees, and spread torches just like the Digging Molecart.
 		}
 	}
 

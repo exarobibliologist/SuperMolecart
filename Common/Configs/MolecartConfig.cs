@@ -97,6 +97,10 @@ namespace SuperMolecart.Common.Configs
 		[DefaultValue(0)]
 		public int TorchExtraReach;
 
+		[Header("Cheats")]
+		[DefaultValue(false)]
+		public bool AnyMinecartActsAsMolecart;
+
 		public override void OnChanged()
 		{
 			SuperMolecartSystem.ApplyMountStats();

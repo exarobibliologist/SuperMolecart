@@ -27,6 +27,7 @@ All options are configurable in-game under [b]Workshop → Manage Mods → Super
 [*][b]Digging & Movement:[/b] Dig Anywhere, Enable 45-Degree Diagonal Digging, Digging Speed (2–30 tracks/sec), Max Cart Speed (6–25), Cart Acceleration (0.02–0.25), Respect Pickaxe Power, Automatically Cut Down Trees, Pull Tracks & Torches From Open Void Bag, Extra Ceiling Clearance (0–4), Extra Floor Clearance (0–4).
 [*][b]Loose Tile Reinforcement:[/b] Reinforce Loose & Falling Tiles, Reinforcement Scan Distance (2–6), Reinforcement Block Type (Stone, Dirt, Sandstone, Gray Brick), Also Replace Interior Loose Tiles Ahead, Consume Reinforcement Blocks From Inventory.
 [*][b]Auto Torch Placement:[/b] Spread Torches While Digging, Minimum Torch Spacing (4–16), Bonus Torch Placement Reach (0–6).
+[*][b]Cheats:[/b] Any Minecart Acts as Molecart (off by default — lets any vanilla or modded minecart work like the Super Molecart).
 [/list]
 
 [b]Version:[/b] {ModVersion}

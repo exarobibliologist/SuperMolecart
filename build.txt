@@ -1,4 +1,4 @@
 displayName = Super Molecart
 author = exarobibliologist
-version = 0.4.1
+version = 0.5.0
 homepage = https://github.com/exarobibliologist/SuperMolecart
